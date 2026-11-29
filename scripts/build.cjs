@@ -17,6 +17,7 @@ async function build() {
     define: {'process.env.NODE_ENV':'"production"'}, outfile: path.join(jsDir,'cinema.js')
   };
   await esbuild.build(options);
+  await esbuild.build({ ...options, entryPoints: [path.resolve(root, '../guide.js')], outfile: path.join(jsDir, 'guide.js') });
   const theme = path.dirname(require.resolve('tailwindcss/package.json'));
   const css = await compile('@layer theme, base, components, utilities;\n' +
     ['theme','preflight','utilities'].map((file,i) => '@layer '+['theme','base','utilities'][i]+'{'+fs.readFileSync(path.join(theme,file+'.css'),'utf8')+'}').join('\n'));

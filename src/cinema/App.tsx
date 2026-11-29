@@ -10,7 +10,7 @@ import { ContactSection } from './components/ContactSection';
 
 function App() {
   return (
-    <div className="w-full min-h-screen bg-black text-[#E8DFD8] selection:bg-[#cbb59d] selection:text-black">
+    <div className="w-full min-h-screen bg-black text-[#f3f2fc] selection:bg-[#dcd9f1] selection:text-black">
       <SiteHeader />
       <HeroSection />
       <AboutSection />

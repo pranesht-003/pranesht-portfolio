@@ -6,9 +6,23 @@
     <link rel="icon" type="image/svg+xml" sizes="any" href="Assets/IMG/pranesh-tab.svg">
     <title>Pranesh T | Java Backend Engineer</title>
     <link rel="stylesheet" href="Assets/CSS/cinema.css">
+    <link rel="stylesheet" href="Assets/CSS/guide.css">
   </head>
   <body>
     <div id="root"></div>
     <script defer src="Assets/JS/cinema.js"></script>
+    <aside class="ask-widget" aria-label="Portfolio guide">
+      <button id="ask-launcher" aria-label="Ask Pranesh's personal assistant" hidden aria-controls="ask-panel" aria-expanded="false"><img class="ask-avatar" src="Assets/IMG/assistant-3d.png" width="72" height="72" alt="" draggable="false"><span class="ask-greeting" aria-hidden="true">Hi! Ask me about Pranesh.</span></button>
+      <section id="ask-panel" hidden aria-labelledby="ask-title">
+        <header><img class="ask-avatar" src="Assets/IMG/assistant-3d.png" width="72" height="72" alt="" draggable="false"><strong id="ask-title">Pranesh's assistant</strong><button type="button" data-close aria-label="Close guide">×</button></header>
+        <div class="ask-log" role="log" aria-label="Conversation" aria-live="polite" data-lenis-prevent>
+          <p class="ask-reply">Hi! I'm Pranesh's personal assistant. What would you like to know about him?</p>
+        </div>
+        <div class="ask-mode"><span data-mode role="status">Portfolio answers</span><button data-enable-ai hidden type="button">Enable AI</button></div>
+        <div class="ask-prompts"><button data-question>Projects</button><button data-question>Tech stack</button><button data-question>Experience</button></div>
+        <form><input aria-label="Your question" placeholder="Ask a question…" maxlength="360" required><button type="submit">Send</button></form>
+      </section>
+    </aside>
+    <script defer src="Assets/JS/guide.js"></script>
   </body>
 </html>

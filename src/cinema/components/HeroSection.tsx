@@ -33,13 +33,10 @@ export const HeroSection: React.FC = () => {
   const video = useRef<HTMLVideoElement>(null);
   const [paused, setPaused] = useState(false);
   return (
-    <section id="home" className="cinema-hero relative w-full h-screen overflow-hidden bg-black text-[#E8DFD8] font-sans selection:bg-[#cbb59d] selection:text-black">
+    <section id="home" className="cinema-hero relative w-full h-screen overflow-hidden bg-black text-[#f3f2fc] font-sans selection:bg-[#dcd9f1] selection:text-black">
       {/* ================= 2. FIXED VIDEO LAYER ================= */}
       <div className="hero-film-layer absolute inset-0 z-0 overflow-hidden pointer-events-none bg-black flex items-center justify-end">
-        {reduced ? <img className="walk-film" src="Assets/stage/gemini-mine-stage.jpg" alt="Pranesh in a dark suit on a studio stage"/> : <video ref={video} onPause={() => setPaused(true)} onPlay={() => setPaused(false)} className="walk-film" autoPlay muted loop playsInline poster="Assets/stage/gemini-mine-stage.jpg" src="Assets/stage/gemini-mine-stage.mp4" aria-label="Pranesh walking across a spotlighted studio stage"/>}
-
-        {/* Seamless Soft Left Edge Blend */}
-        <div className="absolute inset-y-0 left-0 w-1/2 bg-gradient-to-r from-black via-black/85 to-transparent pointer-events-none" />
+        {reduced ? <img className="backend-film" src="Assets/stage/technology-orbit.jpg" alt="Java surrounded by Spring, RabbitMQ, MongoDB, MySQL, Docker and AWS logos"/> : <video ref={video} onPause={() => setPaused(true)} onPlay={() => setPaused(false)} className="backend-film" autoPlay muted loop playsInline poster="Assets/stage/technology-orbit.jpg" src="Assets/stage/technology-orbit.mp4" aria-label="Animated technology stack with Java at the center and six connected technology logos"/>}
 
       </div>
       {!reduced && <button className="film-toggle" onClick={() => {
@@ -66,19 +63,19 @@ export const HeroSection: React.FC = () => {
                 className="text-6xl sm:text-7xl md:text-8xl lg:text-[7.2rem] xl:text-[7.8rem] tracking-tight uppercase leading-[0.83]"
                 style={{ fontFamily: "'Bebas Neue', sans-serif" }}
               >
-                {/* Line 1: I BUILD */}
-                <span className="block text-transparent bg-clip-text bg-gradient-to-b from-[#FFFFFF] via-[#D5CBC0] to-[#605448] drop-shadow-[0_4px_12px_rgba(0,0,0,0.85)]">
-                  I BUILD
+                {/* Line 1: JAVA */}
+                <span className="block text-transparent bg-clip-text bg-gradient-to-b from-[#FFFFFF] via-[#dcd9f1] to-[#b3a1d5] drop-shadow-[0_4px_12px_rgba(0,0,0,0.85)]">
+                  JAVA
                 </span>
 
                 {/* Line 2: BACKEND */}
-                <span className="block text-transparent bg-clip-text bg-gradient-to-b from-[#F7E7C4] via-[#C99E5D] to-[#543B1A] drop-shadow-[0_8px_25px_rgba(201,158,93,0.35)]">
+                <span className="block text-transparent bg-clip-text bg-gradient-to-b from-[#ece9ff] via-[#d4c2ff] to-[#b3a1d5] drop-shadow-[0_8px_25px_rgba(155,128,214,0.35)]">
                   BACKEND
                 </span>
 
                 {/* Line 3: SYSTEMS */}
-                <span className="block text-transparent bg-clip-text bg-gradient-to-b from-[#DFBE8A] via-[#9B7640] to-[#342410] drop-shadow-[0_10px_30px_rgba(155,118,64,0.4)]">
-                  SYSTEMS
+                <span className="block text-transparent bg-clip-text bg-gradient-to-b from-[#d4c2ff] via-[#b3a1d5] to-[#b3a1d5] drop-shadow-[0_10px_30px_rgba(145,118,195,0.4)]">
+                  ENGINEER
                 </span>
               </h1>
             </motion.div>
@@ -86,23 +83,23 @@ export const HeroSection: React.FC = () => {
             {/* Subtitle Technologies */}
             <motion.div variants={fadeUpVariants} className="mb-4">
               <p
-                className="text-[10px] sm:text-[11px] md:text-xs font-normal tracking-[0.28em] uppercase text-[#C4B29E]"
+                className="text-[10px] sm:text-[11px] md:text-xs font-normal tracking-[0.28em] uppercase text-[#cccede]"
                 style={{ fontFamily: "'Montserrat', sans-serif" }}
               >
-                JAVA BACKEND ENGINEER <span className="text-[#8C6D4F] mx-1">•</span> SPRING BOOT <span className="text-[#8C6D4F] mx-1">•</span> SPRING AI
+                RETAIL PLATFORMS <span className="text-[#9993b8] mx-1">•</span> MICROSERVICES <span className="text-[#9993b8] mx-1">•</span> API DESIGN
               </p>
             </motion.div>
 
             {/* 3-Line Description */}
             <motion.div
               variants={fadeUpVariants}
-              className="text-xs sm:text-sm md:text-[13.5px] font-light text-[#A8988B] leading-[1.8] tracking-wide max-w-lg mb-6 space-y-1"
+              className="text-xs sm:text-sm md:text-[13.5px] font-light text-[#cccede] leading-[1.8] tracking-wide max-w-lg mb-6 space-y-1"
               style={{ fontFamily: "'Montserrat', sans-serif" }}
             >
               <p>
-                I build Spring Boot APIs for Japanese retail systems.
+                Spring Boot services power pricing, payments and orders across 100+ stores.
                 <br />
-                My work spans JWT authentication, scheduled pricing and million-record data transfers.
+                At Toshiba, I own scheduled pricing and JWT authentication for Retail BackOffice.
               </p>
             </motion.div>
 
@@ -116,9 +113,9 @@ export const HeroSection: React.FC = () => {
               <motion.a
                 href="#work"
                 whileHover={{ scale: 1.02 }}
-                className="relative inline-flex items-center space-x-3 px-6 sm:px-7 py-3.5 border border-[#8C6D4F] bg-[#120F0C]/80 hover:border-[#D4AF37] text-[#EAD8C7] hover:text-[#FFF5EB] text-[11px] font-medium tracking-[0.24em] uppercase transition-all duration-300 shadow-[0_0_25px_rgba(212,175,55,0.18)]"
+                className="relative inline-flex items-center space-x-3 px-6 sm:px-7 py-3.5 border border-[#9993b8] bg-[#212239]/80 hover:border-[#baabff] text-[#f3f2fc] hover:text-[#f3f2fc] text-[11px] font-medium tracking-[0.24em] uppercase transition-all duration-300 shadow-[0_0_25px_rgba(186,171,255,0.18)]"
               >
-                <div className="absolute top-0 left-0 w-full h-[1px] bg-gradient-to-r from-transparent via-[#E8D7C5]/40 to-transparent pointer-events-none" />
+                <div className="absolute top-0 left-0 w-full h-[1px] bg-gradient-to-r from-transparent via-[#dcd9f1]/40 to-transparent pointer-events-none" />
                 <span>EXPLORE MY WORK</span>
                 <span className="transform transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 text-xs">
                   ↗
@@ -131,7 +128,7 @@ export const HeroSection: React.FC = () => {
                 target="_blank"
                 rel="noopener noreferrer"
                 whileHover={{ scale: 1.02 }}
-                className="relative inline-flex items-center space-x-2 px-6 sm:px-7 py-3.5 border border-[#8C6D4F]/40 hover:border-[#8C6D4F] text-[#BFA895] hover:text-[#EAD8C7] text-[11px] font-medium tracking-[0.24em] uppercase transition-all duration-300"
+                className="relative inline-flex items-center space-x-2 px-6 sm:px-7 py-3.5 border border-[#9993b8]/40 hover:border-[#9993b8] text-[#cccede] hover:text-[#f3f2fc] text-[11px] font-medium tracking-[0.24em] uppercase transition-all duration-300"
               >
                 <span>DOWNLOAD RESUME</span>
                 <span className="transform transition-transform duration-300 group-hover:translate-y-0.5 text-xs">
@@ -141,41 +138,6 @@ export const HeroSection: React.FC = () => {
             </motion.div>
           </motion.div>
 
-          {/* RIGHT: Floating Quote & Signature Card */}
-          <motion.div
-            initial={{ opacity: 0, x: 20 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ delay: 0.8, duration: 1.2, ease: [0.16, 1, 0.3, 1] }}
-            className="hidden lg:flex flex-col items-start pointer-events-auto pr-24 xl:pr-36 mr-4 z-20 select-none"
-          >
-            {/* 1. Quote Mark */}
-            <span className="text-xl text-[#C99E5D] leading-none font-serif mb-2">
-              “
-            </span>
-
-            {/* 2. Compact Two-Line Statement */}
-            <div 
-              className="text-[9.5px] font-medium tracking-[0.24em] uppercase text-[#E0D3C5] space-y-1 mb-3"
-              style={{ fontFamily: "'Montserrat', sans-serif" }}
-            >
-              <p>SPECIFICATION FIRST.</p>
-              <p>VERIFIED IN CODE.</p>
-            </div>
-
-            {/* 3. Gold Accent Line */}
-            <div className="w-28 h-[1px] bg-gradient-to-r from-[#D4AF37] via-[#E8D7C5]/70 to-transparent shadow-[0_0_8px_rgba(212,175,55,0.4)] mb-2" />
-
-            {/* 4. Fine Monoline Calligraphy Signature */}
-            <div 
-              className="text-[2.2rem] text-[#D8AB64] font-normal leading-none -ml-0.5"
-              style={{ 
-                fontFamily: "'Herr Von Muellerhoff', 'Allura', cursive",
-                letterSpacing: '0.04em',
-              }}
-            >
-              Pranesh T
-            </div>
-          </motion.div>
         </div>
 
         {/* Bottom Spacer */}

@@ -8,26 +8,26 @@ export const links = {
 
 export const projects = [
   { name: 'BackOffice', domain: 'Retail operations', metric: '20+', unit: 'REST APIs', stack: 'Java  /  Spring Boot  /  Spring Security',
-    intro: 'I build the APIs behind a Japanese retail platform serving 100+ stores, from order and payment processing to scheduled price changes.',
+    intro: 'BackOffice manages retail operations across 100+ stores in Japan.',
     modules: [
-      ['Price reservation', 'I owned the price reservation module end to end. Its API lets a store schedule a price change with a future effective time.'],
-      ['Spring Security & JWT', 'I built the authentication module from design through deployment. It validates bearer tokens before protected retail endpoints run and supports 500+ users.'],
-      ['AI-assisted, spec-driven development', 'On BackOffice, I define the API contract and acceptance criteria first. I use Claude as a coding agent to draft implementation changes and tests, then review the diff and verify the behavior against the spec.'],
+      ['Price reservation', 'My price reservation API lets stores schedule when a new price takes effect.'],
+      ['Spring Security & JWT', 'The Spring Security module authenticates 500+ users and validates JWTs on protected endpoints.'],
+      ['AI-assisted, spec-driven development', 'For each change, I define the API contract, review Claude’s proposed implementation and test the result against the acceptance criteria.'],
       ['Retail operations', 'The API surface covers transactions, payments, orders, totalizers, summaries, pricing and node configuration.'],
     ] },
   { name: 'CloudPOS Alpen', domain: 'Store cash flow & data exchange', metric: '1M+', unit: 'EDI records', stack: 'Spring Boot  /  Amazon S3  /  CSV & TXT',
-    intro: 'I built External Data Interchange (EDI) jobs for large file transfers and cash management APIs for the store till.',
+    intro: 'Alpen supports two store workflows: external data interchange (EDI) and till cash management.',
     modules: [
-      ['External Data Interchange', 'My import and export jobs move CSV and TXT data between store databases and Amazon S3. These transfers handle more than one million records.'],
-      ['Till loans & settlement', 'The till-loan, settlement and cash management APIs track money entering and leaving a till, by node and endpoint.'],
-      ['Regression automation', 'I automated 300+ EDI regression cases, cutting a full run from 48 hours to 2 hours.'],
+      ['External Data Interchange', 'EDI jobs transfer more than one million records between store databases and Amazon S3 using CSV and TXT files.'],
+      ['Till loans & settlement', 'Till-loan and settlement APIs track cash entering and leaving each till.'],
+      ['Regression automation', 'Automating 300+ EDI regression cases cut a full run from 48 hours to 2 hours.'],
     ] },
 ];
 
 export const roles = [
   ['2023', 'Aug 2023 – Jul 2024', 'Software Intern', 'Verified till-loan and settlement flows, then automated regression coverage for EDI file transfers.'],
-  ['2024', 'Aug 2024 – Mar 2026', 'Associate Software Engineer', 'Built Spring Boot services for POS integration and data transfers between retail databases and Amazon S3.'],
-  ['2026', 'Apr 2026 – present', 'Software Engineer', 'Own BackOffice Spring Boot APIs from specification through deployment. Use Claude to implement and test changes against the agreed API contract.'],
+  ['2024', 'Aug 2024 – Mar 2026', 'Associate Software Engineer', 'Developed seven Spring Boot microservices for retail transactions and POS devices. Integrated RabbitMQ messaging and built bulk data transfers to Amazon S3.'],
+  ['2026', 'Apr 2026 – present', 'Software Engineer', 'Translate retail requirements into API designs, then deliver catalog, pricing, order and payment endpoints. Use Claude to draft changes against approved specifications, verify them with JUnit and review SonarQube findings before release.'],
 ];
 
 export const stack = ['Java', 'Spring Boot', 'Spring Security', 'JWT', 'REST APIs', 'RabbitMQ', 'MySQL', 'MongoDB', 'Amazon S3', 'Docker', 'JUnit', 'GitLab CI'];
