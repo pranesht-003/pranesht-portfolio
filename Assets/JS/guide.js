@@ -118,6 +118,37 @@ function experienceSummary(today = new Date()) {
 }
 const noticePeriod = '60 days';
 
+const employer = 'Toshiba Software India';
+const currentRole = roles.find(([, dates]) => /present/i.test(dates));
+const ignoredWords = new Set('a an the is are of he his him pranesh what which did does do and or was were how who to me tell about that this work with for in on has have it any can you'.split(' '));
+function terms(text) {
+  return new Set((text.toLowerCase().match(/[a-z0-9]+/g) || [])
+    .filter(word => word.length > 2 && !ignoredWords.has(word))
+    .map(word => word.replace(/s$/, '')));
+}
+
+// Rank factual passages when a question does not match a guided topic.
+function findPassage(question) {
+  const passages = projects.flatMap(project => project.modules.map(([title, detail]) => ({
+    heading: title, text: detail, label: 'View projects', href: '#work', project
+  }))).concat(roles.map(([, dates, title, detail]) => ({
+    heading: title, text: title + ' at ' + employer + ' (' + dates + '). ' + detail,
+    label: 'See experience', href: '#experience'
+  })));
+  const query = terms(question);
+  const ranked = passages.map(passage => {
+    const heading = terms(passage.heading);
+    const body = terms(passage.text);
+    let score = 0;
+    for (const word of query) score += heading.has(word) ? 3 : Number(body.has(word));
+    return {passage, score};
+  }).sort((a, b) => b.score - a.score);
+  if (!ranked.length || ranked[0].score < 2 || ranked[0].score === ranked[1]?.score) return;
+  const {passage} = ranked[0];
+  if (passage.project) lastProject = passage.project;
+  return {text: passage.text, href: passage.href, label: passage.label};
+}
+
 function answer(question) {
   const q = question.toLowerCase().replace(/back[ -]office/g, 'backoffice').replace(/cloud[ -]pos/g, 'cloudpos');
   const named = projects.filter((project, i) => (i === 0 ? /backoffice/ : /cloudpos|alpen/).test(q));
@@ -137,6 +168,18 @@ function answer(question) {
   const match = topics.find(([pattern, index]) => pattern.test(q) && (!project || projects[index] === project));
   const result = (text, label, href) => ({text, label, href});
   if (/\b(notice|joining time|join(?:ing)? date|when can (?:he|pranesh|you) (?:join|start)|how soon.*(?:join|start))\b/.test(q)) return result('His notice period is ' + noticePeriod + '.', 'Contact Pranesh', '#contact');
+  const wantsOverview = /\b(brief|briefly|summary|summari[sz]e|overview|introduction|introduce|background|tell me about)\b/.test(q);
+  const asksEmployer = /\b(employer|company|organi[sz]ation|employed by|works? for|working for|workplace)\b/.test(q) ||
+    /\bwhere\b.*\b(work|works|working|employed)\b/.test(q);
+  const asksCurrentPosition = /\b(current|latest|recent|present)\b.*\b(role|position|title|job)\b/.test(q);
+  if (currentRole && (asksEmployer || asksCurrentPosition) && !project && !match && !wantsOverview &&
+      !/\b(salary|pay|location|address|previous|before|former|why|next|future|want|leave|switch|looking|target)\b/.test(q)) {
+    const since = currentRole[1].split(/\s+[-\u2013\u2014]\s+/)[0];
+    return result('Pranesh currently works at ' + employer + ' as a ' + currentRole[2] + '. He has held this role since ' + since + '.', 'See experience', '#experience');
+  }
+  if (wantsOverview && !project && !match && /\b(pranesh|his work|his experience|candidate|him)\b/.test(q)) {
+    return result('Pranesh T is a Java backend engineer with ' + experienceSummary() + ' at Toshiba Software India, including his internship. On Retail BackOffice, he developed Spring Boot APIs for the full checkout flow, from adding items and calculating tax to taking payments and printing receipts. On CloudPOS Alpen, he developed till cash-management APIs and automated 300+ EDI regression cases, cutting the run from 48 hours to 2 hours.', 'See experience', '#experience');
+  }
   if (/\b(experience|career|roles?|intern|history|years|tenure)\b/.test(q) && !project && (!match || /\b(total|overall|how (?:many|long|much))\b/.test(q))) return result('Pranesh has ' + experienceSummary() + ' of overall experience at Toshiba Software India, including his internship. ' + roles.map(r => r[2] + ' (' + r[1] + ')').join('; ') + '.', 'See experience', '#experience');
   if (project) lastProject = project;
   if (/^(hi|hey|hello)[!. ]*$/.test(q)) return result("Hi! Want to explore Pranesh's work? I can walk you through a project or his experience at Toshiba.", 'About Pranesh', '#about');
@@ -167,6 +210,8 @@ function answer(question) {
 
   if (/\b(portfolio|website|site|animation)\b/.test(q)) return result('This portfolio presents Pranesh’s Java backend work. The opening animation shows his technology stack. Browse the two retail projects, skills, career history and awards below.', 'Explore the work', '#work');
   if (/^(?:who (?:is pranesh|are you)|tell (?:me|us) about (?:pranesh|yourself|him)|about (?:pranesh|you)|introduce (?:pranesh|yourself)|bio|introduction|pranesh)[?!. ]*$/.test(q)) return result('Pranesh T is a Java backend engineer at Toshiba Software India. He developed end-to-end checkout APIs, daily till operations and JWT authentication for 500+ users.', 'About Pranesh', '#about');
+  const passage = findPassage(q);
+  if (passage) return passage;
   return result('I don’t have that detail in the portfolio. Try “What is CloudPOS Alpen?” or ask about Pranesh’s experience, skills or awards.', 'Contact Pranesh', '#contact');
 }
 
@@ -175,7 +220,7 @@ function setOpen(open) {
   launcher.setAttribute('aria-expanded', String(open));
   if (open) {
     input.focus();
-    if (modelReady && !session && !enable.disabled) void startAI();
+    void startAI();
   } else launcher.focus();
 }
 launcher.addEventListener('click', () => setOpen(panel.hidden));
@@ -191,43 +236,25 @@ function message(text, author) {
   log.append(line);
   return line;
 }
-const mode = panel.querySelector('[data-mode]');
-const enable = panel.querySelector('[data-enable-ai]');
 const model = globalThis.LanguageModel;
 const language = {expectedInputs: [{type: 'text', languages: ['en']}], expectedOutputs: [{type: 'text', languages: ['en']}]};
 let session;
 let generating = false;
-let modelReady = false;
+let checkedModel = false;
 
 async function startAI() {
-  enable.disabled = true;
-  mode.textContent = 'Preparing on-device AI. Portfolio answers are available.';
+  if (checkedModel || !model || !globalThis.isSecureContext) return;
+  checkedModel = true;
   try {
+    if (await model.availability(language) !== 'available') return;
     session = await model.create({...language, initialPrompts: [{role: 'system', content:
-      'You are the personal portfolio assistant for Pranesh T, a Java backend engineer at Toshiba Software India. Answer in English using only the public portfolio facts below. Speak warmly in third person. Answer the specific question in two or three sentences. Resolve follow-ups using the conversation. Use concrete examples where relevant. If a detail is missing, say so. First-person project notes describe Pranesh. ' +
-      JSON.stringify({projects, roles, overallExperienceIncludingInternship: experienceSummary(), noticePeriod, stack, awards: awards.map(a => a.slice(0, 2)), contact: 'Email and WhatsApp are in Contact.'})
+      'You are the personal portfolio assistant for Pranesh T, a Java backend engineer at Toshiba Software India. Answer in English using only the public portfolio facts below. Speak warmly in third person. Answer the specific question in two or three sentences. Resolve follow-ups using the conversation. For a recruiter introduction, combine the current role, overall tenure including internship, and concrete contributions from BackOffice and Alpen. If a detail is missing, say so. First-person project notes describe Pranesh. ' +
+      JSON.stringify({employer, currentRole, projects, roles, overallExperienceIncludingInternship: experienceSummary(), noticePeriod, stack, awards: awards.map(a => a.slice(0, 2)), contact: 'Email and WhatsApp are in Contact.'})
     }, ...recentTurns]});
-    mode.textContent = 'On-device AI ready';
-    enable.hidden = true;
   } catch {
-    enable.disabled = false;
-    mode.textContent = 'AI could not start. Portfolio answers are available.';
+    // Portfolio answers stay available when a local session cannot start.
   }
 }
-enable.addEventListener('click', startAI);
-async function checkAI() {
-  try {
-    if (!model || !globalThis.isSecureContext) return;
-    const availability = await model.availability(language);
-    if (availability === 'unavailable') return;
-    modelReady = availability === 'available';
-    if (modelReady && !panel.hidden && !session && !enable.disabled) void startAI();
-    enable.hidden = false;
-    enable.textContent = availability === 'available' ? 'Enable AI' : 'Download on-device AI';
-    mode.textContent = 'Portfolio answers ready';
-  } catch { /* The instant guide remains available. */ }
-}
-void checkAI();
 
 const pause = ms => new Promise(resolve => setTimeout(resolve, ms));
 const promptButtons = [...panel.querySelectorAll('[data-question]')];
@@ -273,9 +300,6 @@ async function ask(question) {
         output = '';
         session.destroy();
         session = undefined;
-        enable.disabled = false;
-        enable.hidden = false;
-        mode.textContent = 'Portfolio guide';
       }
     }
     if (!output.trim()) {

@@ -20,8 +20,6 @@
 /* Companion stays near the lower edge, away from the navigation. */
 #ask-launcher { position:relative; display:grid; place-items:center; height:72px; width:72px; background:transparent; border:0; padding:0; border-radius:50% }
 .ask-avatar { display:block; width:100%; height:auto; pointer-events:none; filter:drop-shadow(0 3px 5px #0a082474) }
-.ask-mode { display:flex; align-items:center; flex-wrap:wrap; gap:.5rem; padding:.3rem .85rem; color:#c9bfdf; font-size:.73rem }
-.ask-mode button { text-decoration:underline; color:#eadfff }
 @media (prefers-reduced-motion:no-preference) {
   #ask-launcher[aria-expanded="false"] { animation:ask-roam 19s ease-in-out infinite alternate }
   #ask-launcher:hover,#ask-launcher:focus-visible { animation-play-state:paused }
