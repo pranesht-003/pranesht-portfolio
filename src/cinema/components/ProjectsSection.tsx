@@ -8,6 +8,7 @@ interface Project {
   title: string;
   category: string;
   description: string;
+  modules: string[][];
   githubUrl: string;
   tech: string[];
   metrics: { label: string; value: string }[];
@@ -15,7 +16,7 @@ interface Project {
 
 const projects: Project[] = work.map((p, i) => ({
   number: '0' + (i + 1), title: p.name, category: p.domain,
-  description: p.intro + ' ' + p.modules.map(m => m[1]).join(' '),
+  description: p.intro, modules: p.modules,
   githubUrl: links.email, tech: p.stack.split('  /  '),
   metrics: [{label: p.unit, value: p.metric}]
 }));
@@ -75,7 +76,7 @@ export const ProjectsSection: React.FC = () => {
             className="text-xs sm:text-sm font-light text-[#cccede] max-w-sm mt-4 md:mt-0 leading-relaxed"
             style={{ fontFamily: "'Montserrat', sans-serif" }}
           >
-            Two retail platforms, from BackOffice API security to CloudPOS cash settlement.
+            Follow a sale through BackOffice, then see how Alpen keeps the till balance in step with store activity.
           </p>
         </motion.div>
 
@@ -129,6 +130,18 @@ export const ProjectsSection: React.FC = () => {
                       >
                         {project.description}
                       </p>
+                      <details onToggle={event => {
+                        const details = event.currentTarget;
+                        const header = document.querySelector('.site-header');
+                        if (details.open && details.getBoundingClientRect().top < (header?.getBoundingClientRect().bottom ?? 0)) {
+                          details.scrollIntoView({ block: 'start' });
+                        }
+                      }}>
+                        <summary>Engineering details</summary>
+                        <dl>{project.modules.map(([title, detail]) => (
+                          <div key={title}><dt>{title}</dt><dd>{detail}</dd></div>
+                        ))}</dl>
+                      </details>
                     </div>
 
                     {/* Tech Stack Pills */}

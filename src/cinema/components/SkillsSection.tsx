@@ -12,7 +12,7 @@ const bentoCategories = [
       "Spring MVC",
       "Spring Data"
     ],
-    "description": "Transactions, payments, orders, pricing, totalizers and store configuration.",
+    "description": "Order creation, discounts, tax calculation, multiple payments and receipt printing.",
     "stat": "20+ APIs",
     "colSpan": "lg:col-span-7"
   },

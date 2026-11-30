@@ -7,24 +7,49 @@ const input = panel.querySelector('input');
 const projectNames = projects.map(project => project.name).join(' and ');
 let lastProject;
 
+function experienceSummary(today = new Date()) {
+  const months = 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ');
+  const current = today.getFullYear() * 12 + today.getMonth();
+  function monthIndex(label) {
+    const [month, year] = label.trim().split(/\s+/);
+    return Number(year) * 12 + months.indexOf(month);
+  }
+  const worked = new Set();
+  for (const [, dates] of roles) {
+    const [start, end] = dates.split(/\s+[-\u2013\u2014]\s+/);
+    const until = end.toLowerCase() === 'present' ? current : Math.min(current, monthIndex(end) + 1);
+    for (let month = monthIndex(start); month < until; month++) worked.add(month);
+  }
+  const years = Math.floor(worked.size / 12);
+  const remainder = worked.size % 12;
+  return [years && years + (years === 1 ? ' year' : ' years'), remainder && remainder + (remainder === 1 ? ' month' : ' months')].filter(Boolean).join(' and ') || 'less than a month';
+}
+const noticePeriod = '60 days';
+
 function answer(question) {
   const q = question.toLowerCase().replace(/back[ -]office/g, 'backoffice').replace(/cloud[ -]pos/g, 'cloudpos');
   const named = projects.filter((project, i) => (i === 0 ? /backoffice/ : /cloudpos|alpen/).test(q));
   const project = named.length === 1 ? named[0] : undefined;
   const topics = [
-    [/\b(price reservation|scheduled pric\w*|pricing)\b/, 0, 0],
-    [/\b(jwt|security|authentication|tokens?)\b/, 0, 1],
-    [/\b(claude|spec.driven|agentic)\b/, 0, 2],
-    [/\b(edi|data interchange|file transfers?)\b/, 1, 0],
-    [/\b(tills?|cash|settlement)\b/, 1, 1],
-    [/\b(regression|automation)\b/, 1, 2],
+    [/\b(edi.*test\w*|test\w*.*edi|regression|testers?)\b/, 1, 3],
+    [/\b(business.day|jst|japan.*time|automatic|open.*close)\b/, 1, 0],
+    [/\b(tills?|cash|settlement|voids?|returns?)\b/, 1, 1],
+    [/\b(edi|data interchange|file transfers?)\b/, 1, 2],
+    [/\b(tax\w*|percentage rates?)\b/, 0, 1],
+    [/\b(receipts?|print\w*|bills?|audit\w*|ftl|summaries)\b/, 0, 2],
+    [/\b(transactions?|checkout|orders?|discounts?|items?|payments?)\b/, 0, 0],
+    [/\b(price reservation|scheduled pric\w*|pricing)\b/, 0, 3],
+    [/\b(jwt|security|authentication|tokens?)\b/, 0, 4],
+    [/\b(claude|spec.driven|agentic|totalizers?|node configuration)\b/, 0, 5],
   ];
   const match = topics.find(([pattern, index]) => pattern.test(q) && (!project || projects[index] === project));
   const result = (text, label, href) => ({text, label, href});
+  if (/\b(notice|joining time|join(?:ing)? date|when can (?:he|pranesh|you) (?:join|start)|how soon.*(?:join|start))\b/.test(q)) return result('His notice period is ' + noticePeriod + '.', 'Contact Pranesh', '#contact');
+  if (/\b(experience|career|roles?|intern|history|years|tenure)\b/.test(q) && !project && (!match || /\b(total|overall|how (?:many|long|much))\b/.test(q))) return result('Pranesh has ' + experienceSummary() + ' of overall experience at Toshiba Software India, including his internship. ' + roles.map(r => r[2] + ' (' + r[1] + ')').join('; ') + '.', 'See experience', '#experience');
   if (project) lastProject = project;
   if (/^(hi|hey|hello)[!. ]*$/.test(q)) return result("Hi! Want to explore Pranesh's work? I can walk you through a project or his experience at Toshiba.", 'About Pranesh', '#about');
   if (lastProject && /^(tell me more|go on|what did he do|what was his role|what did he own)[?.! ]*$/.test(q)) {
-    const detail = lastProject === projects[0] ? 'Pranesh owns scheduled pricing and JWT authentication in BackOffice. Which part would you like to explore?' : 'On Alpen, Pranesh worked on EDI transfers and till settlement. Would you like the data flow or the regression results?';
+    const detail = lastProject === projects[0] ? 'Pranesh developed checkout from order creation to receipt printing, plus scheduled pricing and JWT authentication. Would you like to explore taxes or order completion?' : 'Pranesh developed till and cash-management APIs. He also created file-based EDI regression tests for testers. Which workflow interests you?';
     return result(detail, 'View projects', '#work');
   }
   if (match) {
@@ -33,7 +58,7 @@ function answer(question) {
     const detail = lastProject.modules[module][1].replace('My price reservation API', 'The price reservation API').replace('For each change, I define', 'For each change, Pranesh defines').replace(', review the implementation', ', reviews the implementation').replace(' and test the result', ' and tests the result');
     return result(lastProject.name + ' — ' + detail, 'View projects', '#work');
   }
-  if (named.length > 1) return result('BackOffice covers retail operations and scheduled pricing. CloudPOS Alpen handles EDI file transfers, till loans and settlement.', 'View projects', '#work');
+  if (named.length > 1) return result('BackOffice covers checkout from order creation to receipt printing. CloudPOS Alpen handles EDI file transfers, till loans and settlement.', 'View projects', '#work');
   if (/\b(stack|technolog\w*|tools?|skills?|java|spring|docker|aws|databases?|rabbitmq|mysql|mongodb)\b/.test(q)) {
     const focus = project || (/^(tech stack|what stack|which stack|stack)[?.! ]*$/.test(q) ? lastProject : undefined) || (/\b(it|its|that project)\b/.test(q) ? lastProject : undefined);
     return focus ? result(focus.name + ' uses ' + focus.stack.split('  /  ').join(', ') + '.', 'View projects', '#work')
@@ -41,15 +66,15 @@ function answer(question) {
   }
   if (project) {
     lastProject = project;
-    return result(project.intro + ' ' + project.metric + ' ' + project.unit + '. Topics include ' + project.modules.map(m => m[0].toLowerCase()).join(', ') + '.', 'View projects', '#work');
+    return result(project.intro.replace('I developed', 'Pranesh developed').replace('My Alpen work', 'His Alpen work') + ' ' + project.metric + ' ' + project.unit + '. Topics include ' + project.modules.map(m => m[0].toLowerCase()).join(', ') + '.', 'View projects', '#work');
   }
-  if (/\b(projects?|work samples|both)\b/.test(q)) return result('The two featured projects are ' + projectNames + '. BackOffice handles retail operations and scheduled pricing. CloudPOS Alpen handles bulk data exchange and store cash management.', 'View projects', '#work');
+  if (/\b(projects?|work samples|both)\b/.test(q)) return result('The two featured projects are ' + projectNames + '. BackOffice handles checkout from order creation to receipt printing. CloudPOS Alpen handles bulk data exchange and store cash management.', 'View projects', '#work');
   if (/\b(awards?|recognition|achievements?)\b/.test(q)) return result(awards.filter(a => /award/i.test(a[0]) && a[0] !== 'Award presentation').map(a => a[0] + ' (' + a[1] + ')').join(' · '), 'See awards', '#awards');
   if (/\b(resume|résumé|cv)\b/.test(q)) return result('The résumé covers Pranesh’s roles, backend projects and technical skills.', 'Open résumé', links.resume);
   if (/\b(contact|email|whatsapp|hire|reach|connect)\b/.test(q)) return result('You can reach Pranesh by email or WhatsApp from the contact section.', 'Contact Pranesh', '#contact');
-  if (/\b(experience|career|roles?|intern|history|years)\b/.test(q)) return result('At Toshiba Software India: ' + roles.map(r => r[2] + ' (' + r[1] + ')').join('; ') + '.', 'See experience', '#experience');
+
   if (/\b(portfolio|website|site|animation)\b/.test(q)) return result('This portfolio presents Pranesh’s Java backend work. The opening animation shows his technology stack. Browse the two retail projects, skills, career history and awards below.', 'Explore the work', '#work');
-  if (/^(?:who (?:is pranesh|are you)|tell (?:me|us) about (?:pranesh|yourself|him)|about (?:pranesh|you)|introduce (?:pranesh|yourself)|bio|introduction|pranesh)[?!. ]*$/.test(q)) return result('Pranesh T is a Java backend engineer at Toshiba Software India. He works on Spring Boot retail APIs, scheduled pricing and JWT authentication for 500+ users.', 'About Pranesh', '#about');
+  if (/^(?:who (?:is pranesh|are you)|tell (?:me|us) about (?:pranesh|yourself|him)|about (?:pranesh|you)|introduce (?:pranesh|yourself)|bio|introduction|pranesh)[?!. ]*$/.test(q)) return result('Pranesh T is a Java backend engineer at Toshiba Software India. He developed end-to-end checkout APIs, daily till operations and JWT authentication for 500+ users.', 'About Pranesh', '#about');
   return result('I don’t have that detail in the portfolio. Try “What is CloudPOS Alpen?” or ask about Pranesh’s experience, skills or awards.', 'Contact Pranesh', '#contact');
 }
 
@@ -88,7 +113,7 @@ async function startAI() {
   try {
     session = await model.create({...language, initialPrompts: [{role: 'system', content:
       'You are the personal portfolio assistant for Pranesh T, a Java backend engineer at Toshiba Software India. Answer in English using only the public portfolio facts below. Speak warmly in third person. Answer the specific question in two or three sentences. Resolve follow-ups using the conversation. Use concrete examples where relevant. If a detail is missing, say so. First-person project notes describe Pranesh. ' +
-      JSON.stringify({projects, roles, stack, awards: awards.map(a => a.slice(0, 2)), contact: 'Email and WhatsApp are in Contact.'})
+      JSON.stringify({projects, roles, overallExperienceIncludingInternship: experienceSummary(), noticePeriod, stack, awards: awards.map(a => a.slice(0, 2)), contact: 'Email and WhatsApp are in Contact.'})
     }, ...recentTurns]});
     mode.textContent = 'On-device AI ready';
     enable.hidden = true;
@@ -187,7 +212,7 @@ async function ask(question) {
     });
     line.append(link);
     suggestions(response.href === '#work' && lastProject
-      ? (lastProject === projects[0] ? ['Scheduled pricing', 'JWT security', 'CloudPOS Alpen'] : ['EDI transfers', 'Regression results', 'BackOffice'])
+      ? (lastProject === projects[0] ? ['Tax calculations', 'Receipt printing', 'CloudPOS Alpen'] : ['Business day', 'EDI regression', 'BackOffice'])
       : ['BackOffice', 'CloudPOS Alpen', 'How can I reach him?']);
   } finally {
     generating = false;

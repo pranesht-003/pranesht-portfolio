@@ -134,7 +134,7 @@ export const AboutSection: React.FC = () => {
               className="text-xs sm:text-sm md:text-[14.5px] font-light text-[#cccede] leading-[1.85] tracking-wide mb-10 max-w-xl"
               style={{ fontFamily: "'Montserrat', sans-serif" }}
             >
-              My work at Toshiba Software India started with till settlement and bulk data transfers. Today I take retail API changes from specification through testing and release.
+              My work at Toshiba spans both sides of the counter: how a sale becomes a receipt and how sales, returns and voids change the cash in a till.
             </motion.p>
 
             {/* Concise 4-Item Achievement Metrics Grid */}

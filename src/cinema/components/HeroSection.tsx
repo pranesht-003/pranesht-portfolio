@@ -99,7 +99,7 @@ export const HeroSection: React.FC = () => {
               <p>
                 Spring Boot services power pricing, payments and orders across 100+ stores.
                 <br />
-                At Toshiba, I own scheduled pricing and JWT authentication for Retail BackOffice.
+                At Toshiba, I developed the checkout APIs that take a sale from its first item to a printed receipt.
               </p>
             </motion.div>
 

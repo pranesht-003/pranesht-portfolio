@@ -2029,7 +2029,7 @@ html,body{margin:0;background:#000;overflow-x:clip;color:#f3f2fc}
 .project-card, .award-card { position: relative; min-width: 0; }
 @media (prefers-reduced-motion: no-preference) {
   :is(.project-card, .award-card):not(:last-child) { position: sticky; top: min(var(--header-height), calc(100svh - var(--card-height, 100svh) - 1rem)); }
-  .project-card:focus-within { position: relative; }
+
 }
 @media (max-width: 767px) {
   .cinema-hero { --stage: clamp(14rem, 39svh, 20rem); height: auto; min-height: min(100svh, 40rem); }
@@ -2064,7 +2064,7 @@ html,body{margin:0;background:#000;overflow-x:clip;color:#f3f2fc}
 
 :root { --header-height: 4rem; }
 html { scroll-padding-top: var(--header-height); }
-.site-header { position: sticky; top: 0; z-index: 60; height: var(--header-height); display: flex; align-items: center; justify-content: space-between; padding-inline: clamp(1rem, 4vw, 4rem); background: transparent; color: #f3f2fc; font: 500 .72rem Montserrat, sans-serif; text-transform: uppercase; }
+.site-header { position: sticky; top: 0; z-index: 60; height: var(--header-height); display: flex; align-items: center; justify-content: space-between; padding-inline: clamp(1rem, 4vw, 4rem); background: #0c1022; color: #f3f2fc; font: 500 .72rem Montserrat, sans-serif; text-transform: uppercase; }
 .site-header[data-scrolled="true"] {
   color: #f3f2fc;
   text-shadow: 0 1px 2px #141729, 0 0 4px rgba(15, 16, 32, .8);
@@ -2105,3 +2105,14 @@ button:not(:disabled), a[href] { cursor: pointer; }
 .site-header { color: #f3f2fc; }
 .site-header[data-scrolled="true"] a { text-shadow: 0 1px 3px #090b18, 0 0 5px #090b18; }
 .site-brand::after { content: ""; width: .38rem; height: .38rem; margin-left: .25rem; border-radius: 50%; background: #fd798f; }
+
+.project-card details { margin-bottom:1.5rem; line-height:1.65; font-size:.9rem; color:#cccede }
+.project-card summary { cursor:pointer; color:#d4c2ff; font-weight:600 }
+/* Let the document scroll through the entire expanded case study. */
+.project-list:has(details[open]) { clip-path:none }
+.project-list:has(details[open]) .project-card { position:relative; top:auto }
+.project-card details { scroll-margin-top:.75rem }
+.project-card summary { padding:.6rem 0 }
+.project-card details dl > div { border-top:1px solid #46435b; padding:.8rem 0 }
+.project-card details dt { color:#ece9ff; font-weight:600 }
+.project-card details dd { margin:.25rem 0 0; overflow-wrap:anywhere }
